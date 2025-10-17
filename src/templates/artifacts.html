@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Artifacts</title>
+    <style>body{font-family:Arial, sans-serif; max-width:900px;margin:2rem auto}</style>
+  </head>
+  <body>
+    <h1>Stored Artifacts</h1>
+    {% if artifacts %}
+      <table border="1" cellpadding="6" cellspacing="0">
+        <tr><th>ID</th><th>Kind</th><th>Path</th><th>Signed</th><th>Created</th><th>Download</th></tr>
+        {% for a in artifacts %}
+        <tr style="background: {{ '#f8d7da' if a.deleted else 'transparent' }}">
+          <td>{{ a.id }}</td>
+          <td>{{ a.kind }}</td>
+          <td>
+            {% if a.thumb %}
+              <img src="/{{ a.thumb }}" alt="thumb" style="width:80px;height:auto;display:block;margin-bottom:.25rem" />
+            {% endif %}
+            {{ a.path }}
+          </td>
+          <td>{{ 'yes' if a.signed else 'no' }}</td>
+          <td>{{ a.created_at }}</td>
+          <td>
+            <a href="/{{ a.path }}" download>Download</a>
+            {% if not a.deleted %}
+              <form method="post" action="/artifacts/delete?token={{ request.args.get('token') }}" style="display:inline">
+                <input type="hidden" name="id" value="{{ a.id }}" />
+                <button type="submit">Soft delete</button>
+              </form>
+            {% else %}
+              <form method="post" action="/artifacts/restore?token={{ request.args.get('token') }}" style="display:inline">
+                <input type="hidden" name="id" value="{{ a.id }}" />
+                <button type="submit">Restore</button>
+              </form>
+              <form method="post" action="/artifacts/permanent_delete?token={{ request.args.get('token') }}" style="display:inline">
+                <input type="hidden" name="id" value="{{ a.id }}" />
+                <button type="submit">Permanently delete</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      <div style="margin-top:1rem">
+        <a href="?page={{ (request.args.get('page')|int - 1) if request.args.get('page') else 1 }}&per_page={{ request.args.get('per_page') or 25 }}">Previous</a>
+        |
+        <a href="?page={{ (request.args.get('page')|int + 1) if request.args.get('page') else 2 }}&per_page={{ request.args.get('per_page') or 25 }}">Next</a>
+      </div>
+    {% else %}
+      <p>No artifacts found.</p>
+    {% endif %}
+  </body>
+</html>

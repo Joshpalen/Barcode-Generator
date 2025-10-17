@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Barcode & QR Generator</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; }
+      label { display:block; margin-top: .5rem }
+      input, select, textarea { width:100%; padding:.5rem }
+      button { margin-top: .75rem; padding:.5rem 1rem }
+    </style>
+  </head>
+  <body>
+    <h1>Barcode & QR Generator</h1>
+    {% if error %}
+      <div style="color: red">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      <label>Type
+        <select name="kind">
+          <option value="qr">QR Code</option>
+          <option value="barcode">Code128 Barcode</option>
+        </select>
+      </label>
+
+      <label>Data
+        <textarea name="data" rows="3">Sample data</textarea>
+      </label>
+
+      <label>Sign key (optional)
+        <input type="text" name="sign_key" />
+      </label>
+
+      <label><input type="checkbox" name="use_server_key" /> Use server-side key (if configured)</label>
+
+      <label>Signature algorithm
+        <select name="sig_alg">
+          <option value="sha256">sha256</option>
+          <option value="sha1">sha1</option>
+        </select>
+      </label>
+
+      <label>Output format
+        <select name="format">
+          <option value="png">PNG</option>
+          <option value="svg">SVG</option>
+        </select>
+      </label>
+
+      <label><input type="checkbox" name="preview" /> Show inline preview instead of download</label>
+
+      <button type="submit">Generate and download</button>
+    </form>
+    {% if preview and result %}
+      <h2>Preview</h2>
+      <div>
+        <img src="{{ result }}" alt="preview" style="max-width:400px; border:1px solid #ccc"/>
+      </div>
+    {% endif %}
+
+    <hr />
+    <h2>Verify signed token</h2>
+    <form method="post" action="/verify">
+      <label>Signed token
+        <input type="text" name="token" />
+      </label>
+      <label>Key (or set SERVER_SIGN_KEY on server)
+        <input type="text" name="key" />
+      </label>
+      <label>Algorithm
+        <select name="alg">
+          <option value="sha256">sha256</option>
+          <option value="sha1">sha1</option>
+        </select>
+      </label>
+      <button type="submit">Verify</button>
+    </form>
+
+    <p>Tip: use the CLI to generate files from scripts or for batch jobs.</p>
+  </body>
+</html>
